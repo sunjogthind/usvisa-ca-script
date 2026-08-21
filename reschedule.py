@@ -9,6 +9,7 @@ from typing import Union, List
 
 import requests
 from selenium import webdriver
+from selenium.webdriver.chrome.service import Service as ChromeService
 from selenium.webdriver.chrome.webdriver import WebDriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webelement import WebElement
@@ -121,7 +122,14 @@ def get_chrome_driver() -> (WebDriver, str):
     options.add_argument('--disable-dev-shm-usage')
     user_data_dir = f'/tmp/chrome-{datetime.now().strftime("%Y%m%d-%H%M%S")}-{random.randint(1000, 9999)}'
     options.add_argument(f'--user-data-dir={user_data_dir}')
-    driver = webdriver.Chrome(options=options)
+    if CHROME_BINARY:
+        options.binary_location = CHROME_BINARY
+
+    if CHROMEDRIVER_PATH:
+        service = ChromeService(executable_path=CHROMEDRIVER_PATH)
+        driver = webdriver.Chrome(service=service, options=options)
+    else:
+        driver = webdriver.Chrome(options=options)
     log_message(f"New session using UA: ...{user_agent[-40:]}")
     return driver, user_data_dir
 

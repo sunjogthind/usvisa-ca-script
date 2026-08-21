@@ -8,6 +8,8 @@ load_dotenv()
 USER_EMAIL = os.getenv("USER_EMAIL")
 USER_PASSWORD = os.getenv("USER_PASSWORD")
 DS_160_ID = (os.getenv("DS_160_ID") or "").strip().upper()
+CHROME_BINARY = os.getenv("CHROME_BINARY")
+CHROMEDRIVER_PATH = os.getenv("CHROMEDRIVER_PATH")
 NUM_PARTICIPANTS = 1
 
 # Say you want an appointment no later than Mar 14, 2024
