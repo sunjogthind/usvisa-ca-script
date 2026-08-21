@@ -7,6 +7,7 @@ load_dotenv()
 # Account Info
 USER_EMAIL = os.getenv("USER_EMAIL")
 USER_PASSWORD = os.getenv("USER_PASSWORD")
+DS_160_ID = (os.getenv("DS_160_ID") or "").strip().upper()
 NUM_PARTICIPANTS = 1
 
 # Say you want an appointment no later than Mar 14, 2024
@@ -56,6 +57,7 @@ USER_CONSULATES = [c.strip() for c in (USER_CONSULATE or "").split(",") if c.str
 _missing = [name for name, value in [
     ("USER_EMAIL", USER_EMAIL),
     ("USER_PASSWORD", USER_PASSWORD),
+    ("DS_160_ID", DS_160_ID),
     ("EARLIEST_ACCEPTABLE_DATE", EARLIEST_ACCEPTABLE_DATE),
     ("LATEST_ACCEPTABLE_DATE", LATEST_ACCEPTABLE_DATE),
     ("USER_CONSULATE", USER_CONSULATE),

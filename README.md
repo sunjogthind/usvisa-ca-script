@@ -54,6 +54,7 @@ Add a new `.env` file to the root of the project, this file will be used to conf
 ```
 USER_EMAIL=""   # The email address for your https://ais.usvisa-info.com/en-ca/niv/users/sign_in account
 USER_PASSWORD=""    # The password for your  https://ais.usvisa-info.com/en-ca/niv/users/sign_in account
+DS_160_ID="" # The DS-160 confirmation number shown on the application card to schedule or reschedule
 EARLIEST_ACCEPTABLE_DATE="" # The earliest interview date you are looking for
 LATEST_ACCEPTABLE_DATE=""   # The latest acceptable interview date
 USER_CONSULATE="" # Use one of the cosulate names from above
