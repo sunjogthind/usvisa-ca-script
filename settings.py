@@ -88,7 +88,7 @@ RECEIVER_EMAIL = os.getenv("RECEIVER_EMAIL")
 NTFY_SERVER = os.getenv("NTFY_SERVER") or "https://ntfy.sh"
 NTFY_TOPIC = os.getenv("NTFY_TOPIC")
 # Local macOS desktop notification + sound (only useful while at the laptop).
-MACOS_NOTIFY = True
+MACOS_NOTIFY = False
 
 # Override with local, for developers
 # from local import *
@@ -117,7 +117,7 @@ SOFT_BAN_COOLDOWN_MAX = 60 * 60
 # hours; polling overnight just burns requests and looks bot-like.
 # Set POLL_START_HOUR = POLL_END_HOUR to disable and poll 24/7.
 POLL_START_HOUR = 8
-POLL_END_HOUR = 20
+POLL_END_HOUR = 24
 
 # Rotated per session so repeated visits don't share one fingerprint.
 USER_AGENTS = [
