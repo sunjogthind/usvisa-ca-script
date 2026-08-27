@@ -7,6 +7,9 @@ load_dotenv()
 # Account Info
 USER_EMAIL = os.getenv("USER_EMAIL")
 USER_PASSWORD = os.getenv("USER_PASSWORD")
+DS_160_ID = (os.getenv("DS_160_ID") or "").strip().upper()
+CHROME_BINARY = os.getenv("CHROME_BINARY")
+CHROMEDRIVER_PATH = os.getenv("CHROMEDRIVER_PATH")
 NUM_PARTICIPANTS = 1
 
 # Say you want an appointment no later than Mar 14, 2024
@@ -56,6 +59,7 @@ USER_CONSULATES = [c.strip() for c in (USER_CONSULATE or "").split(",") if c.str
 _missing = [name for name, value in [
     ("USER_EMAIL", USER_EMAIL),
     ("USER_PASSWORD", USER_PASSWORD),
+    ("DS_160_ID", DS_160_ID),
     ("EARLIEST_ACCEPTABLE_DATE", EARLIEST_ACCEPTABLE_DATE),
     ("LATEST_ACCEPTABLE_DATE", LATEST_ACCEPTABLE_DATE),
     ("USER_CONSULATE", USER_CONSULATE),
@@ -84,7 +88,7 @@ RECEIVER_EMAIL = os.getenv("RECEIVER_EMAIL")
 NTFY_SERVER = os.getenv("NTFY_SERVER") or "https://ntfy.sh"
 NTFY_TOPIC = os.getenv("NTFY_TOPIC")
 # Local macOS desktop notification + sound (only useful while at the laptop).
-MACOS_NOTIFY = True
+MACOS_NOTIFY = False
 
 # Override with local, for developers
 # from local import *
@@ -113,7 +117,7 @@ SOFT_BAN_COOLDOWN_MAX = 60 * 60
 # hours; polling overnight just burns requests and looks bot-like.
 # Set POLL_START_HOUR = POLL_END_HOUR to disable and poll 24/7.
 POLL_START_HOUR = 8
-POLL_END_HOUR = 20
+POLL_END_HOUR = 24
 
 # Rotated per session so repeated visits don't share one fingerprint.
 USER_AGENTS = [

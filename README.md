@@ -49,11 +49,18 @@ CONSULATES = {
 } # Only Toronto and Vancouver consulates are verified
 ```
 
-Add a new `.env` file to the root of the project, this file will be used to configure parameters for the script. You can use the following parameters:
+Copy `.env.example` to a new `.env` file in the root of the project, then configure the parameters for your account:
+
+```sh
+cp .env.example .env
+```
 
 ```
 USER_EMAIL=""   # The email address for your https://ais.usvisa-info.com/en-ca/niv/users/sign_in account
 USER_PASSWORD=""    # The password for your  https://ais.usvisa-info.com/en-ca/niv/users/sign_in account
+DS_160_ID="" # The DS-160 confirmation number shown on the application card to schedule or reschedule
+CHROME_BINARY="" # Optional browser path, e.g. /snap/bin/chromium on ARM64 Ubuntu
+CHROMEDRIVER_PATH="" # Optional driver path, e.g. /snap/bin/chromium.chromedriver on ARM64 Ubuntu
 EARLIEST_ACCEPTABLE_DATE="" # The earliest interview date you are looking for
 LATEST_ACCEPTABLE_DATE=""   # The latest acceptable interview date
 USER_CONSULATE="" # Use one of the cosulate names from above

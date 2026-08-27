@@ -9,8 +9,10 @@ from typing import Union, List
 
 import requests
 from selenium import webdriver
+from selenium.webdriver.chrome.service import Service as ChromeService
 from selenium.webdriver.chrome.webdriver import WebDriver
 from selenium.webdriver.common.by import By
+from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
@@ -120,7 +122,14 @@ def get_chrome_driver() -> (WebDriver, str):
     options.add_argument('--disable-dev-shm-usage')
     user_data_dir = f'/tmp/chrome-{datetime.now().strftime("%Y%m%d-%H%M%S")}-{random.randint(1000, 9999)}'
     options.add_argument(f'--user-data-dir={user_data_dir}')
-    driver = webdriver.Chrome(options=options)
+    if CHROME_BINARY:
+        options.binary_location = CHROME_BINARY
+
+    if CHROMEDRIVER_PATH:
+        service = ChromeService(executable_path=CHROMEDRIVER_PATH)
+        driver = webdriver.Chrome(service=service, options=options)
+    else:
+        driver = webdriver.Chrome(options=options)
     log_message(f"New session using UA: ...{user_agent[-40:]}")
     return driver, user_data_dir
 
@@ -150,10 +159,43 @@ def login(driver: WebDriver) -> None:
     login_button.click()
 
 
+def find_application_card_by_ds160(
+    application_cards: List[WebElement], ds160_id: str
+) -> WebElement:
+    matching_cards = [
+        card
+        for card in application_cards
+        if any(
+            cell.text.strip().upper() == ds160_id
+            for cell in card.find_elements(By.TAG_NAME, "td")
+        )
+    ]
+    if len(matching_cards) != 1:
+        raise RuntimeError(
+            "Expected exactly one application card matching DS_160_ID, "
+            f"but found {len(matching_cards)}"
+        )
+    return matching_cards[0]
+
+
 def get_appointment_page(driver: WebDriver) -> None:
     timeout = TIMEOUT
+    application_cards = WebDriverWait(driver, timeout).until(
+        EC.presence_of_all_elements_located((By.CSS_SELECTOR, ".application.card"))
+    )
+    application_card = find_application_card_by_ds160(
+        application_cards, DS_160_ID
+    )
+
     continue_button = WebDriverWait(driver, timeout).until(
-        EC.element_to_be_clickable((By.LINK_TEXT, "Continue"))
+        lambda _: next(
+            (
+                button
+                for button in application_card.find_elements(By.LINK_TEXT, "Continue")
+                if button.is_displayed() and button.is_enabled()
+            ),
+            False,
+        )
     )
     continue_button.click()
     sleep(2)
@@ -161,6 +203,41 @@ def get_appointment_page(driver: WebDriver) -> None:
     url_id = re.search(r"/(\d+)", current_url).group(1)
     appointment_url = APPOINTMENT_PAGE_URL.format(id=url_id)
     driver.get(appointment_url)
+
+
+def handle_appointment_entry_path(driver: WebDriver) -> None:
+    """Pass the optional appointment-limit policy gate and wait for the form."""
+    timeout = TIMEOUT
+
+    def find_entry_path(current_driver: WebDriver):
+        facility_dropdowns = current_driver.find_elements(
+            By.ID, "appointments_consulate_appointment_facility_id"
+        )
+        for facility_dropdown in facility_dropdowns:
+            if facility_dropdown.is_displayed():
+                return "facility", facility_dropdown
+
+        policy_checkboxes = current_driver.find_elements(By.CLASS_NAME, "icheckbox")
+        for policy_checkbox in policy_checkboxes:
+            if policy_checkbox.is_displayed() and policy_checkbox.is_enabled():
+                return "policy", policy_checkbox
+
+        return False
+
+    entry_path, element = WebDriverWait(driver, timeout).until(find_entry_path)
+    if entry_path == "facility":
+        return
+
+    element.click()
+    continue_button = WebDriverWait(driver, timeout).until(
+        EC.element_to_be_clickable((By.NAME, "commit"))
+    )
+    continue_button.click()
+    WebDriverWait(driver, timeout).until(
+        EC.presence_of_element_located(
+            (By.ID, "appointments_consulate_appointment_facility_id")
+        )
+    )
 
 
 def get_available_dates(
@@ -301,15 +378,11 @@ def reschedule_with_new_session(retryCount: int = DATE_REQUEST_MAX_RETRY) -> boo
     driver, user_data_dir = get_chrome_driver()
     try:
         session_failures = 0
-        timeout = TIMEOUT
         while session_failures < NEW_SESSION_AFTER_FAILURES:
             try:
                 login(driver)
                 get_appointment_page(driver)
-                policy_checkbox_limit = WebDriverWait(driver, timeout).until(EC.element_to_be_clickable((By.CLASS_NAME, "icheckbox")))
-                policy_checkbox_limit.click()
-                continue_button = WebDriverWait(driver, timeout).until(EC.element_to_be_clickable((By.NAME, "commit")))
-                continue_button.click() 
+                handle_appointment_entry_path(driver)
                 break
             except Exception as e:
                 log_message(f"Unable to get appointment page: {e}")
